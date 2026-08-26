@@ -41,10 +41,6 @@ Three layers, three jobs:
    `fetch()`, and draws the results as tables, forms, and cards. It never
    touches the database directly.
 
-This separation is exactly what your resume describes: C#/.NET + SQL on the
-backend, JavaScript/HTML/CSS/Bootstrap on the frontend, connected by REST
-APIs.
-
 ---
 
 ## 2. The data model (what the schema tracks)
@@ -64,64 +60,7 @@ Location; an Inspection belongs to one Asset; a Work Order belongs to one
 Asset and optionally one Inspection).
 
 ---
-
-## 3. How a request flows through the app (the important part)
-
-Say a field inspector opens **Inspections → New Inspection**, fills out the
-form, and clicks **Save Inspection**. Here's exactly what happens, layer by
-layer:
-
-1. **Frontend (`inspections.js`)** collects the form fields into a plain
-   JavaScript object and calls `Api.createInspection(dto)`.
-2. **`api.js`** turns that into an HTTP request: `POST /api/inspections`
-   with the object as JSON in the body.
-3. **`InspectionsController.cs`** (backend) receives the request. ASP.NET
-   Core automatically converts the incoming JSON into an `InspectionCreateDto`
-   C# object.
-4. The controller validates it (does the asset exist? is the result one of
-   the allowed values?), builds an `Inspection` entity (plus its checklist
-   items), and hands it to `AppDbContext`.
-5. **`AppDbContext`** (Entity Framework Core) translates that C# object into
-   the actual `INSERT` SQL statements and sends them to SQL Server.
-6. If the result was `Fail` or `NeedsAttention` and the inspector checked the
-   auto-work-order box, the controller **also** creates a linked `WorkOrder`
-   row in the same request — this is a business rule living in the backend,
-   not the frontend, which is exactly where rules like that belong.
-7. The controller maps the saved entity back into an `InspectionReadDto` and
-   returns it as JSON.
-8. The frontend shows a success toast and refreshes the table.
-
-Every other action in the app (adding an asset, moving a work order to
-"Completed", filtering the asset list) follows this same round trip:
-**HTML form → JS → fetch → Controller → DbContext → SQL Server → JSON →
-JS renders it.** Once this pattern clicks for one flow, the rest of the app
-reads the same way.
-
----
-
-## 4. Why the code is organized this way
-
-- **Models** (`Models/Asset.cs`, etc.) are the plain C# shape of one
-  database row. They know nothing about HTTP or JSON.
-- **DTOs** ("Data Transfer Objects", `DTOs/AssetDtos.cs`, etc.) are the
-  shape of data going *over the wire*. We never send a `Model` directly to
-  the browser — DTOs let us control exactly what's exposed (e.g. we send
-  `categoryName` as a string instead of making the frontend look it up) and
-  avoid circular-reference errors (an Asset references its WorkOrders,
-  which reference their Asset, forever).
-- **`AppDbContext`** is the only class that knows how to turn C# objects
-  into SQL. Nothing else in the backend writes raw SQL.
-- **Controllers** are the URLs. Each `[HttpGet]`/`[HttpPost]`/etc. method is
-  one endpoint. They're intentionally "thin" — validate input, ask the
-  DbContext to do the work, shape the response.
-- **`Program.cs`** wires everything together at startup: registers the
-  database connection, turns on Swagger (a page that lets you test the API
-  without a frontend), and turns on CORS (which is what lets the frontend,
-  running on a different port, actually call the API from the browser).
-
----
-
-## 5. Running it yourself
+## 3. Running it yourself
 
 ### Prerequisites
 - **Visual Studio 2022** (Community edition is free) with the
@@ -147,9 +86,9 @@ reads the same way.
    internet access the first time).
 3. Open `appsettings.json` and check the `ConnectionStrings:DefaultConnection`
    value matches your SQL Server instance name. The default assumes a local
-   `SQLEXPRESS` instance with Windows Authentication:
+   `MSSQLLocalDB` instance with Windows Authentication:
    ```
-   Server=localhost\SQLEXPRESS;Database=RecreationFacilityDb;Trusted_Connection=True;TrustServerCertificate=True;
+   Server=localhost\MSSQLLocalDB;Database=RecreationFacilityDb;Trusted_Connection=True;TrustServerCertificate=True;
    ```
    If your SQL Server has a different name, or you use SQL login
    authentication, update this line accordingly.
@@ -177,7 +116,7 @@ line at the top of `frontend/js/api.js`:
 const API_BASE_URL = "https://localhost:7101/api";
 ```
 
-### Step 4 — Explore
+### Step 4 — Explore - In Progress Buliding it
 Open the frontend in your browser. You should see:
 - **Dashboard** — fleet-wide stats and anything needing attention.
 - **Assets** — the full inventory, with search/filter and an add/edit form.
@@ -187,34 +126,3 @@ Open the frontend in your browser. You should see:
   or "needs attention" results can auto-create a work order.
 - **Work Orders** — a status board (Open / In Progress / On Hold /
   Completed) with a dropdown on each card to move it along.
-
----
-
-## 6. Common issues
-
-| Symptom | Likely cause |
-|---|---|
-| Frontend shows "Failed to load" / network errors | Backend isn't running, or the port in `api.js` doesn't match Visual Studio's actual port |
-| `CORS policy` error in the browser console | The frontend's URL isn't in `appsettings.json → Cors:AllowedOrigins`. Add it and restart the backend |
-| Certificate/HTTPS warning on first backend run | Run `dotnet dev-certs https --trust` once from a terminal in the backend folder, or click through Visual Studio's prompt to trust the local dev certificate |
-| SQL error on startup | Double-check the connection string's server name matches your actual SQL Server instance name (Windows: check "SQL Server Configuration Manager" or your SSMS connection dialog) |
-
----
-
-## 7. Ideas for extending this (matches the rest of your resume bullets)
-
-- **Preventative maintenance scheduling** — a `MaintenanceSchedule` table
-  driving recurring work orders automatically (e.g. "every 90 days").
-- **Equipment lifecycle/depreciation** — use `PurchaseDate` +
-  `ExpectedLifeYears` (already in the schema) to flag assets nearing
-  end-of-life on the dashboard.
-- **IoT/sensor integration** — a `SensorReadings` table and a background
-  job that creates a work order automatically when a reading crosses a
-  threshold.
-- **Authentication & roles** — ASP.NET Core Identity, so inspectors and
-  coordinators log in and only see what's relevant to their role.
-- **Automated tests** — xUnit tests against the controllers, matching the
-  "Unit Testing / Integration Testing" line on your resume.
-
-Each of these is a natural "next feature" you could describe in an
-interview as your own extension of this platform.
