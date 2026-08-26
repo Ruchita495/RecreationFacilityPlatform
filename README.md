@@ -99,22 +99,12 @@ Asset and optionally one Inspection).
    need it in the next step if it differs from the default.
 
 ### Step 3 — Run the frontend
-The frontend is plain static HTML/CSS/JS, so it doesn't need building or
-compiling — just a simple local web server (opening the file directly with
-`file://` will hit browser security restrictions on `fetch`).
-
 Easiest options:
 - **VS Code + "Live Server" extension**: right-click `frontend/index.html`
   → "Open with Live Server". It'll serve on `http://127.0.0.1:5500` by
   default, which is already whitelisted in `appsettings.json`'s CORS config.
 - **Python** (if installed): `cd frontend && python -m http.server 5500`,
   then open `http://localhost:5500`.
-
-If the backend is running on a different port than `7101`, update the one
-line at the top of `frontend/js/api.js`:
-```js
-const API_BASE_URL = "https://localhost:7101/api";
-```
 
 ### Step 4 — Explore - In Progress Buliding it
 Open the frontend in your browser. You should see:
