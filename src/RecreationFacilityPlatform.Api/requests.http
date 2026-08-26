@@ -1,0 +1,84 @@
+@baseUrl = http://localhost:5080
+
+### List all assets
+GET {{baseUrl}}/api/assets
+
+### List categories (lookup)
+GET {{baseUrl}}/api/categories
+
+### List locations (lookup)
+GET {{baseUrl}}/api/locations
+
+### Create a new asset
+POST {{baseUrl}}/api/assets
+Content-Type: application/json
+
+{
+  "assetTag": "POOL-0001",
+  "name": "Main Pool Filtration Pump",
+  "categoryId": 1,
+  "locationId": 1,
+  "manufacturer": "Pentair",
+  "model": "WhisperFlo XF",
+  "serialNumber": "SN-88213",
+  "purchaseDate": "2024-01-15",
+  "purchaseCost": 4200.00,
+  "installDate": "2024-02-01",
+  "warrantyExpirationDate": "2027-02-01",
+  "expectedLifespanYears": 8
+}
+
+### Get one asset with full detail (replace 1 with the returned Id)
+GET {{baseUrl}}/api/assets/1
+
+### Create a preventative maintenance schedule for that asset
+POST {{baseUrl}}/api/maintenance/schedules
+Content-Type: application/json
+
+{
+  "assetId": 1,
+  "taskName": "Replace pool filter cartridge",
+  "description": "Standard quarterly filter swap",
+  "frequencyType": "Quarterly",
+  "firstDueDate": "2026-08-20",
+  "assignedTeam": "Facilities - Aquatics"
+}
+
+### Trigger the "check what's due" job manually (normally runs on a timer)
+POST {{baseUrl}}/api/maintenance/generate-due-workorders
+
+### List open work orders
+GET {{baseUrl}}/api/maintenance/workorders?status=Open
+
+### List only overdue work orders
+GET {{baseUrl}}/api/maintenance/workorders?overdueOnly=true
+
+### Complete a work order (replace 1 with a real Id)
+POST {{baseUrl}}/api/maintenance/workorders/1/complete
+Content-Type: application/json
+
+{
+  "completionNotes": "Filter replaced, tested pressure - normal range."
+}
+
+### Get the Playground inspection template with its checklist items
+GET {{baseUrl}}/api/inspections/templates?categoryId=3
+
+### Submit a completed inspection
+POST {{baseUrl}}/api/inspections
+Content-Type: application/json
+
+{
+  "assetId": 1,
+  "inspectionTemplateId": 1,
+  "inspectorName": "J. Smith",
+  "notes": "Routine monthly safety check",
+  "resultItems": [
+    { "inspectionTemplateItemId": 1, "result": "Pass" },
+    { "inspectionTemplateItemId": 2, "result": "Pass" },
+    { "inspectionTemplateItemId": 3, "result": "Fail", "comments": "Surfacing depth below minimum near slide exit" }
+  ]
+}
+
+### View inspection history for an asset
+GET {{baseUrl}}/api/inspections?assetId=1

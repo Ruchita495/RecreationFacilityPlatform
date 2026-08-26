@@ -1,0 +1,305 @@
+/* ==========================================================================
+   Design tokens
+   Direction: a field-ops tool. Inspectors read this on a phone screen in
+   direct sunlight; coordinators read it on a desktop back at the office.
+   The palette borrows from hazard tape and equipment nameplates - the
+   physical objects this app is actually tracking.
+   ========================================================================== */
+:root {
+  /* Color */
+  --ink:        #1B1E21;   /* primary text / dark surfaces */
+  --steel:      #5B6670;   /* secondary text / borders */
+  --fog:        #EFF1F2;   /* page background */
+  --card:       #FFFFFF;   /* card surfaces */
+  --hazard:     #E85D04;   /* primary accent - actions */
+  --hazard-ink: #B84800;   /* accent hover/active */
+  --signal:     #2B8A3E;   /* pass / active / completed */
+  --alert:      #C92A2A;   /* fail / urgent */
+  --caution:    #B8860B;   /* needs attention / medium priority */
+  --line:       #DEE2E5;   /* hairline borders */
+
+  /* Type */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--fog);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+/* ---------- App shell ---------- */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--ink);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+}
+
+.sidebar-brand {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 0 20px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  margin-bottom: 12px;
+}
+
+.sidebar-brand span { color: var(--hazard); }
+
+.sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  text-decoration: none;
+  color: rgba(255,255,255,0.75);
+  font-size: 15px;
+  font-weight: 500;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-nav a:hover { color: #fff; background: rgba(255,255,255,0.05); }
+
+.sidebar-nav a.active {
+  color: #fff;
+  background: rgba(232,93,4,0.15);
+  border-left-color: var(--hazard);
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 32px 100px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+.page-subtitle {
+  color: var(--steel);
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+/* ---------- Bottom nav (mobile field view) ---------- */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--ink);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  z-index: 40;
+}
+.bottom-nav .row { margin: 0; }
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 0 8px;
+  text-decoration: none;
+  color: rgba(255,255,255,0.6);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.bottom-nav a.active { color: var(--hazard); }
+.bottom-nav i { font-size: 18px; }
+
+@media (max-width: 860px) {
+  .sidebar { display: none; }
+  .bottom-nav { display: block; }
+  .main-content { padding: 20px 16px 90px; }
+  .page-title { font-size: 24px; }
+}
+
+/* ---------- Nameplate badge (asset tag / work order number) ----------
+   Signature element: rendered like a stamped equipment ID plate,
+   reused everywhere an asset tag or work order number appears. */
+.nameplate {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  background: var(--ink);
+  color: #F4F4F4;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(255,255,255,0.15);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.2);
+  white-space: nowrap;
+}
+
+/* ---------- Cards / tables ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+.stat-card .stat-value {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+}
+.stat-card .stat-label {
+  color: var(--steel);
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.data-table th {
+  text-align: left;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--steel);
+  background: var(--fog);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #FAFBFB; }
+.data-table td.numeric { font-family: var(--font-mono); }
+
+/* ---------- Status pills ---------- */
+.pill {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.pill-active, .pill-pass, .pill-completed { background: rgba(43,138,62,0.12); color: var(--signal); }
+.pill-inrepair, .pill-needsattention, .pill-inprogress, .pill-onhold { background: rgba(184,134,11,0.14); color: var(--caution); }
+.pill-retired, .pill-cancelled, .pill-open { background: rgba(91,102,112,0.14); color: var(--steel); }
+.pill-disposed, .pill-fail, .pill-urgent { background: rgba(201,42,42,0.12); color: var(--alert); }
+.pill-high { background: rgba(232,93,4,0.14); color: var(--hazard-ink); }
+.pill-medium { background: rgba(184,134,11,0.14); color: var(--caution); }
+.pill-low { background: rgba(91,102,112,0.12); color: var(--steel); }
+
+/* ---------- Buttons ---------- */
+.btn-hazard {
+  background: var(--hazard);
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+}
+.btn-hazard:hover { background: var(--hazard-ink); color: #fff; }
+
+.btn-outline-hazard {
+  border: 1.5px solid var(--hazard);
+  color: var(--hazard-ink);
+  background: transparent;
+  font-weight: 600;
+  padding: 7px 15px;
+  border-radius: var(--radius);
+}
+.btn-outline-hazard:hover { background: var(--hazard); color: #fff; }
+
+/* ---------- Forms ---------- */
+label.form-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--steel);
+}
+.form-control, .form-select {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--hazard);
+  box-shadow: 0 0 0 3px rgba(232,93,4,0.15);
+}
+
+/* Checklist rows on the inspection form */
+.checklist-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.checklist-row:last-child { border-bottom: none; }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--steel);
+}
+.empty-state i { font-size: 32px; margin-bottom: 10px; display: block; }
+
+/* Toast */
+#toastHost {
+  position: fixed;
+  top: 16px; right: 16px;
+  z-index: 1080;
+}
